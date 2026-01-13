@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员 - 用户管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .welcome-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .logout-btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff5252;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #495057;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            background-color: white;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #5a6fd8;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+            }
+            
+            .tab {
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="welcome-text" id="welcomeText">欢迎您，管理员</div>
+            <button id="logoutBtn" class="logout-btn">退出登录</button>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="manage-users">用户管理</div>
+            <div class="tab" data-tab="manage-scores">成绩管理</div>
+            <div class="tab" data-tab="view-scores">查看成绩</div>
+        </div>
+        
+        <div class="tab-content active" id="manage-users">
+            <div class="message" id="messageUsers"></div>
+            
+            <div class="form-section">
+                <h3>添加/编辑用户</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userIdInput">用户ID</label>
+                        <input type="text" id="userIdInput" placeholder="留空为新增用户">
+                    </div>
+                    <div class="form-group">
+                        <label for="usernameInput">用户名</label>
+                        <input type="text" id="usernameInput" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nameInput">姓名</label>
+                        <input type="text" id="nameInput" placeholder="请输入姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roleSelect">角色</label>
+                        <select id="roleSelect" required>
+                            <option value="">请选择角色</option>
+                            <option value="admin">管理员</option>
+                            <option value="teacher">教师</option>
+                            <option value="student">学生</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="passwordInput">密码</label>
+                        <input type="password" id="passwordInput" placeholder="请输入密码（新增必填）">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <button id="saveUserBtn" class="btn btn-primary">保存用户</button>
+                    <button id="cancelEditBtn" class="btn btn-secondary">取消</button>
+                    <button id="resetPasswordBtn" class="btn btn-secondary">重置密码</button>
+                </div>
+            </div>
+            
+            <h3>用户列表</h3>
+            <div class="search-bar">
+                <input type="text" id="userSearchInput" class="search-input" placeholder="搜索用户名、姓名或角色...">
+            </div>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户名</th>
+                        <th>姓名</th>
+                        <th>角色</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTbody">
+                    <!-- 动态加载 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="manage-scores">
+            <div class="message" id="messageManage"></div>
+            
+            <div class="form-section">
+                <h3>添加/编辑成绩</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentSelect">学生</label>
+                        <select id="studentSelect" required>
+                            <option value="">请选择学生</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="subjectSelect">科目</label>
+                        <select id="subjectSelect" required>
+                            <option value="">请选择科目</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scoreInput">成绩</label>
+                        <input type="number" id="scoreInput" placeholder="请输入成绩" min="0" max="100" step="0.1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <button id="saveScoreBtn" class="btn btn-primary">保存成绩</button>
+                    <button id="cancelScoreEditBtn" class="btn btn-secondary">取消</button>
+                </div>
+            </div>
+            
+            <h3>成绩列表</h3>
+            <div class="search-bar">
+                <input type="text" id="scoreSearchInput" class="search-input" placeholder="搜索学生姓名、学号或科目...">
+            </div>
+            <table id="scoresTable">
+                <thead>
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>科目</th>
+                        <th>成绩</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="scoresTbody">
+                    <!-- 动态加载 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="view-scores">
+            <div class="message" id="messageView"></div>
+            <h3>所有学生成绩</h3>
+            <table id="allScoresTable">
+                <thead>
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>科目</th>
+                        <th>成绩</th>
+                    </tr>
+                </thead>
+                <tbody id="allScoresTbody">
+                    <!-- 动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // API配置 - 使用正确的API路径
+        const API_BASE_URL = '/grade_system/api';
+
+        // 获取DOM元素
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const messageUsers = document.getElementById('messageUsers');
+        const messageManage = document.getElementById('messageManage');
+        const messageView = document.getElementById('messageView');
+        
+        // 用户管理相关元素
+        const userIdInput = document.getElementById('userIdInput');
+        const usernameInput = document.getElementById('usernameInput');
+        const nameInput = document.getElementById('nameInput');
+        const roleSelect = document.getElementById('roleSelect');
+        const passwordInput = document.getElementById('passwordInput');
+        const saveUserBtn = document.getElementById('saveUserBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const resetPasswordBtn = document.getElementById('resetPasswordBtn');
+        const userSearchInput = document.getElementById('userSearchInput');
+        const usersTbody = document.getElementById('usersTbody');
+        
+        // 成绩管理相关元素
+        const studentSelect = document.getElementById('studentSelect');
+        const subjectSelect = document.getElementById('subjectSelect');
+        const scoreInput = document.getElementById('scoreInput');
+        const saveScoreBtn = document.getElementById('saveScoreBtn');
+        const cancelScoreEditBtn = document.getElementById('cancelScoreEditBtn');
+        const scoreSearchInput = document.getElementById('scoreSearchInput');
+        const scoresTbody = document.getElementById('scoresTbody');
+        const allScoresTbody = document.getElementById('allScoresTbody');
+        
+        // 当前编辑状态
+        let currentUserEditId = null;
+        let currentScoreEditId = null;
+
+        // 初始化页面
+        async function initPage() {
+            try {
+                await renderUsersTable();
+                await renderStudentOptions();
+                await renderSubjectOptions();
+                await renderScoresTable();
+                await renderAllScoresTable();
+                setupEventListeners();
+            } catch (error) {
+                console.error('初始化页面失败:', error);
+                showMessage(messageUsers, '页面初始化失败，请检查网络连接', 'error');
+            }
+        }
+
+        // 从数据库获取用户列表
+        async function getUsersFromDB() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users.php?action=list`, {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data.success ? data.users : [];
+            } catch (error) {
+                console.error('获取用户列表失败:', error);
+                showMessage(messageUsers, '获取用户列表失败', 'error');
+                return [];
+            }
+        }
+
+        // 从数据库获取学生列表
+        async function getStudentsFromDB() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users.php?action=list&type=student`, {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data.success ? data.users : [];
+            } catch (error) {
+                console.error('获取学生列表失败:', error);
+                showMessage(messageManage, '获取学生列表失败', 'error');
+                return [];
+            }
+        }
+
+        // 从数据库获取科目列表
+        async function getSubjectsFromDB() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/subjects.php`, {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data.success ? data.subjects : [];
+            } catch (error) {
+                console.error('获取科目列表失败:', error);
+                showMessage(messageManage, '获取科目列表失败', 'error');
+                return [];
+            }
+        }
+
+        // 从数据库获取成绩列表
+        async function getScoresFromDB() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/get_all_scores.php`, {
+                    credentials: 'include'
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                return data.success ? data.scores : [];
+            } catch (error) {
+                console.error('获取成绩列表失败:', error);
+                showMessage(messageManage, '获取成绩列表失败', 'error');
+                return [];
+            }
+        }
+
+        // 渲染用户表格
+        async function renderUsersTable(filter = '') {
+            const users = await getUsersFromDB();
+            usersTbody.innerHTML = '';
+            
+            const filteredUsers = users.filter(user => {
+                if (!filter) return true;
+                
+                return (
+                    user.username.toLowerCase().includes(filter.toLowerCase()) ||
+                    user.name.toLowerCase().includes(filter.toLowerCase()) ||
+                    user.role.toLowerCase().includes(filter.toLowerCase())
+                );
+            });
+            
+            filteredUsers.forEach(user => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td>${user.name}</td>
+                    <td>${user.role}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-primary edit-user-btn" data-id="${user.id}">编辑</button>
+                        <button class="btn btn-danger delete-user-btn" data-id="${user.id}">删除</button>
+                    </td>
+                `;
+                
+                usersTbody.appendChild(row);
+            });
+            
+            // 添加编辑和删除事件监听器
+            document.querySelectorAll('.edit-user-btn').forEach(btn => {
+                btn.removeEventListener('click', handleUserEditClick);
+                btn.addEventListener('click', handleUserEditClick);
+            });
+            
+            document.querySelectorAll('.delete-user-btn').forEach(btn => {
+                btn.removeEventListener('click', handleUserDeleteClick);
+                btn.addEventListener('click', handleUserDeleteClick);
+            });
+        }
+
+        // 渲染学生选项
+        async function renderStudentOptions() {
+            const students = await getStudentsFromDB();
+            studentSelect.innerHTML = '<option value="">请选择学生</option>';
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.username} - ${student.name}`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // 渲染科目选项
+        async function renderSubjectOptions() {
+            const subjects = await getSubjectsFromDB();
+            subjectSelect.innerHTML = '<option value="">请选择科目</option>';
+            subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject.id;
+                option.textContent = subject.subject;
+                subjectSelect.appendChild(option);
+            });
+        }
+
+        // 渲染成绩表格
+        async function renderScoresTable(filter = '') {
+            const scores = await getScoresFromDB();
+            scoresTbody.innerHTML = '';
+            
+            const filteredScores = scores.filter(score => {
+                if (!filter) return true;
+                
+                return (
+                    score.student_name.toLowerCase().includes(filter.toLowerCase()) ||
+                    score.student_id.includes(filter) ||
+                    score.subject.toLowerCase().includes(filter.toLowerCase())
+                );
+            });
+            
+            filteredScores.forEach((score, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${score.student_id}</td>
+                    <td>${score.student_name}</td>
+                    <td>${score.subject}</td>
+                    <td>${score.score}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-primary edit-score-btn" data-id="${score.score_id}">编辑</button>
+                        <button class="btn btn-danger delete-score-btn" data-id="${score.score_id}">删除</button>
+                    </td>
+                `;
+                
+                scoresTbody.appendChild(row);
+            });
+            
+            // 添加编辑和删除事件监听器
+            document.querySelectorAll('.edit-score-btn').forEach(btn => {
+                btn.removeEventListener('click', handleScoreEditClick);
+                btn.addEventListener('click', handleScoreEditClick);
+            });
+            
+            document.querySelectorAll('.delete-score-btn').forEach(btn => {
+                btn.removeEventListener('click', handleScoreDeleteClick);
+                btn.addEventListener('click', handleScoreDeleteClick);
+            });
+        }
+
+        // 渲染所有成绩表格
+        async function renderAllScoresTable() {
+            const scores = await getScoresFromDB();
+            allScoresTbody.innerHTML = '';
+            
+            scores.forEach((score, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${score.student_id}</td>
+                    <td>${score.student_name}</td>
+                    <td>${score.subject}</td>
+                    <td>${score.score}</td>
+                `;
+                
+                allScoresTbody.appendChild(row);
+            });
+        }
+
+        // 用户编辑点击处理
+        async function handleUserEditClick(e) {
+            const userId = e.target.dataset.id;
+            
+            // 获取当前用户信息
+            const users = await getUsersFromDB();
+            const user = users.find(u => u.id == userId);
+            
+            if (user) {
+                userIdInput.value = user.id;
+                usernameInput.value = user.username;
+                nameInput.value = user.name;
+                roleSelect.value = user.role;
+                
+                currentUserEditId = userId;
+                saveUserBtn.textContent = '更新用户';
+                
+                showMessage(messageUsers, '正在编辑用户', 'success');
+            }
+        }
+
+        // 用户删除点击处理
+        async function handleUserDeleteClick(e) {
+            const userId = e.target.dataset.id;
+            
+            if (confirm('确定要删除这个用户吗？')) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/users.php?action=delete&id=${userId}`, {
+                        method: 'DELETE',
+                        credentials: 'include'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            showMessage(messageUsers, '用户删除成功', 'success');
+                            await renderUsersTable(userSearchInput.value);
+                        } else {
+                            throw new Error(data.error || '删除失败');
+                        }
+                    } else {
+                        throw new Error(`删除失败: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('删除用户失败:', error);
+                    showMessage(messageUsers, `删除用户失败: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        // 成绩编辑点击处理
+        async function handleScoreEditClick(e) {
+            const scoreId = e.target.dataset.id;
+            
+            // 获取当前成绩信息
+            const scores = await getScoresFromDB();
+            const scoreRecord = scores.find(s => s.score_id == scoreId);
+            
+            if (scoreRecord) {
+                // 查找对应的学生和科目ID
+                const students = await getStudentsFromDB();
+                const subjects = await getSubjectsFromDB();
+                
+                // 根据学号查找学生
+                const student = students.find(s => s.username === scoreRecord.student_id);
+                // 根据科目名查找科目
+                const subject = subjects.find(s => s.subject === scoreRecord.subject);
+                
+                if (student && subject) {
+                    studentSelect.value = student.id;
+                    subjectSelect.value = subject.id;
+                    scoreInput.value = scoreRecord.score;
+                    
+                    currentScoreEditId = scoreId;
+                    saveScoreBtn.textContent = '更新成绩';
+                    
+                    showMessage(messageManage, '正在编辑成绩', 'success');
+                } else {
+                    // 如果找不到对应的学生或科目，则显示原始数据
+                    studentSelect.value = scoreRecord.student_id; // 直接使用学生ID
+                    subjectSelect.value = scoreRecord.subject_id; // 直接使用科目ID
+                    scoreInput.value = scoreRecord.score;
+                    
+                    currentScoreEditId = scoreId;
+                    saveScoreBtn.textContent = '更新成绩';
+                    
+                    showMessage(messageManage, '正在编辑成绩', 'success');
+                }
+            }
+        }
+
+        // 成绩删除点击处理
+        async function handleScoreDeleteClick(e) {
+            const scoreId = e.target.dataset.id;
+            
+            if (confirm('确定要删除这条成绩记录吗？')) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/scores.php?id=${scoreId}`, {
+                        method: 'DELETE',
+                        credentials: 'include'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            showMessage(messageManage, '成绩删除成功', 'success');
+                            await renderScoresTable(scoreSearchInput.value);
+                            await renderAllScoresTable();
+                        } else {
+                            throw new Error(data.error || '删除失败');
+                        }
+                    } else {
+                        throw new Error(`删除失败: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('删除成绩失败:', error);
+                    showMessage(messageManage, `删除成绩失败: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        // 保存用户
+        async function saveUser() {
+            const userId = userIdInput.value;
+            const username = usernameInput.value;
+            const name = nameInput.value;
+            const role = roleSelect.value;
+            const password = passwordInput.value;
+            
+            if (!username || !name || !role) {
+                showMessage(messageUsers, '请填写完整信息', 'error');
+                return;
+            }
+            
+            if (!userId && !password) {
+                showMessage(messageUsers, '新增用户时密码不能为空', 'error');
+                return;
+            }
+            
+            try {
+                let response;
+                if (userId) {
+                    // 更新现有用户
+                    const response = await fetch(`${API_BASE_URL}/users.php?action=update`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            id: parseInt(userId),
+                            name: name,
+                            role: role
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            showMessage(messageUsers, '用户更新成功', 'success');
+                            currentUserEditId = null;
+                            saveUserBtn.textContent = '保存用户';
+                        } else {
+                            throw new Error(data.error || '更新失败');
+                        }
+                    } else {
+                        throw new Error(`更新失败: ${response.status}`);
+                    }
+                } else {
+                    // 添加新用户
+                    const response = await fetch(`${API_BASE_URL}/users.php?action=add`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            username: username,
+                            name: name,
+                            password: password,
+                            role: role
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            showMessage(messageUsers, '用户添加成功', 'success');
+                        } else {
+                            throw new Error(data.error || '添加失败');
+                        }
+                    } else {
+                        throw new Error(`添加失败: ${response.status}`);
+                    }
+                }
+                
+                // 清空表单
+                userIdInput.value = '';
+                usernameInput.value = '';
+                nameInput.value = '';
+                roleSelect.value = '';
+                passwordInput.value = '';
+                
+                // 重新渲染表格
+                await renderUsersTable(userSearchInput.value);
+            } catch (error) {
+                console.error('保存用户失败:', error);
+                showMessage(messageUsers, `保存用户失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 保存成绩
+        async function saveScore() {
+            const studentId = studentSelect.value;
+            const subjectId = subjectSelect.value;
+            const scoreValue = parseFloat(scoreInput.value);
+            
+            if (!studentId || !subjectId || isNaN(scoreValue)) {
+                showMessage(messageManage, '请填写完整信息', 'error');
+                return;
+            }
+            
+            if (scoreValue < 0 || scoreValue > 100) {
+                showMessage(messageManage, '成绩应在0-100之间', 'error');
+                return;
+            }
+            
+            try {
+                let response;
+                if (currentScoreEditId) {
+                    // 更新现有成绩
+                    const response = await fetch(`${API_BASE_URL}/scores.php`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            id: parseInt(currentScoreEditId),
+                            score: scoreValue
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            showMessage(messageManage, '成绩更新成功', 'success');
+                            currentScoreEditId = null;
+                            saveScoreBtn.textContent = '保存成绩';
+                        } else {
+                            throw new Error(data.error || '更新失败');
+                        }
+                    } else {
+                        throw new Error(`更新失败: ${response.status}`);
+                    }
+                } else {
+                    // 添加新成绩
+                    const response = await fetch(`${API_BASE_URL}/scores.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            student_id: parseInt(studentId),
+                            subject_id: parseInt(subjectId),
+                            score: scoreValue
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            showMessage(messageManage, '成绩添加成功', 'success');
+                        } else {
+                            throw new Error(data.error || '添加失败');
+                        }
+                    } else {
+                        throw new Error(`添加失败: ${response.status}`);
+                    }
+                }
+                
+                // 清空表单
+                studentSelect.value = '';
+                subjectSelect.value = '';
+                scoreInput.value = '';
+                
+                // 重新渲染表格
+                await renderScoresTable(scoreSearchInput.value);
+                await renderAllScoresTable();
+            } catch (error) {
+                console.error('保存成绩失败:', error);
+                showMessage(messageManage, `保存成绩失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 重置密码
+        async function resetPassword() {
+            const userId = userIdInput.value;
+            if (!userId) {
+                showMessage(messageUsers, '请选择要重置密码的用户', 'error');
+                return;
+            }
+            
+            const newPassword = prompt('请输入新密码:');
+            if (!newPassword) return;
+            
+            if (newPassword.length < 6) {
+                showMessage(messageUsers, '密码至少6位', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users.php?action=reset_password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        id: parseInt(userId),
+                        new_password: newPassword
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        showMessage(messageUsers, '密码重置成功', 'success');
+                    } else {
+                        throw new Error(data.error || '重置失败');
+                    }
+                } else {
+                    throw new Error(`重置失败: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('重置密码失败:', error);
+                showMessage(messageUsers, `重置密码失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 显示消息
+        function showMessage(element, text, type) {
+            element.textContent = text;
+            element.className = `message ${type}`;
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 标签切换
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    
+                    // 移除当前激活标签
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // 激活新标签
+                    tab.classList.add('active');
+                    document.getElementById(tabName).classList.add('active');
+                });
+            });
+            
+            // 退出登录
+            logoutBtn.addEventListener('click', () => {
+                if (confirm('确定要退出登录吗？')) {
+                    // 清除本地存储的用户信息
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('token');
+                    window.location.href = 'index.html';
+                }
+            });
+            
+            // 保存用户
+            saveUserBtn.addEventListener('click', saveUser);
+            
+            // 保存成绩
+            saveScoreBtn.addEventListener('click', saveScore);
+            
+            // 重置密码
+            resetPasswordBtn.addEventListener('click', resetPassword);
+            
+            // 取消编辑用户
+            cancelEditBtn.addEventListener('click', () => {
+                userIdInput.value = '';
+                usernameInput.value = '';
+                nameInput.value = '';
+                roleSelect.value = '';
+                passwordInput.value = '';
+                currentUserEditId = null;
+                saveUserBtn.textContent = '保存用户';
+            });
+            
+            // 取消编辑成绩
+            cancelScoreEditBtn.addEventListener('click', () => {
+                studentSelect.value = '';
+                subjectSelect.value = '';
+                scoreInput.value = '';
+                currentScoreEditId = null;
+                saveScoreBtn.textContent = '保存成绩';
+            });
+            
+            // 搜索用户
+            userSearchInput.addEventListener('input', (e) => {
+                renderUsersTable(e.target.value);
+            });
+            
+            // 搜索成绩
+            scoreSearchInput.addEventListener('input', (e) => {
+                renderScoresTable(e.target.value);
+            });
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
